@@ -1,9 +1,14 @@
 package cl.duoc.aquasur.model;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 
 public abstract class Orden implements ICalculable {
 
+    private static final BigDecimal MONTO_MINIMO_DESCUENTO = BigDecimal.valueOf(30000);
+    private static final BigDecimal TASA_DESCUENTO = new BigDecimal("0.10");
+    private static final BigDecimal TASA_RECARGO_EXPRES = new BigDecimal("0.20");
     private final String codigo;
     private final LocalDate fechaIngreso;
     private Cliente cliente;
@@ -78,5 +83,36 @@ public abstract class Orden implements ICalculable {
         if (estado != Estado.PENDIENTE) {
             throw new IllegalStateException("Una orden entregada solo se puede consultar.");
         }
+    }
+    public final BigDecimal calcularDescuento() {
+        return calcularDescuento(calcularValorBase());
+    }
+
+    public final BigDecimal calcularRecargo() {
+        return calcularRecargo(calcularSubtotal());
+    }
+
+    public final BigDecimal calcularValorFinal() {
+        BigDecimal subtotal = calcularSubtotal();
+        return subtotal.add(calcularRecargo(subtotal)).setScale(0, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal calcularSubtotal() {
+        BigDecimal base = calcularValorBase();
+        return base.subtract(calcularDescuento(base));
+    }
+
+    private BigDecimal calcularDescuento(BigDecimal base) {
+        if (base.compareTo(MONTO_MINIMO_DESCUENTO) >= 0) {
+            return base.multiply(TASA_DESCUENTO);
+        }
+        return BigDecimal.ZERO;
+    }
+
+    private BigDecimal calcularRecargo(BigDecimal subtotal) {
+        if (modalidad == Modalidad.EXPRES) {
+            return subtotal.multiply(TASA_RECARGO_EXPRES);
+        }
+        return BigDecimal.ZERO;
     }
 }
