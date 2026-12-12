@@ -10,7 +10,14 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -52,5 +59,31 @@ public class OrdenesController {
 
     public void cargarOrdenes(List<Orden> nuevasOrdenes) {
         ordenes.setAll(nuevasOrdenes);
+    }
+
+    @FXML
+    private void abrirFormulario() {
+        FXMLLoader cargador = new FXMLLoader(OrdenesController.class.getResource(
+                "/cl/duoc/aquasur/view/formulario-orden.fxml"));
+
+        try {
+            if (cargador.getLocation() == null) {
+                throw new IOException("No se encontró el archivo del formulario.");
+            }
+
+            Parent contenido = cargador.load();
+            Stage ventana = new Stage();
+            ventana.initOwner(tablaOrdenes.getScene().getWindow());
+            ventana.initModality(Modality.WINDOW_MODAL);
+            ventana.setTitle("Nueva orden");
+            ventana.setScene(new Scene(contenido, 480, 480));
+            ventana.showAndWait();
+        } catch (IOException error) {
+            Alert alerta = new Alert(Alert.AlertType.ERROR);
+            alerta.initOwner(tablaOrdenes.getScene().getWindow());
+            alerta.setHeaderText("No se pudo abrir el formulario.");
+            alerta.setContentText(error.getMessage());
+            alerta.showAndWait();
+        }
     }
 }

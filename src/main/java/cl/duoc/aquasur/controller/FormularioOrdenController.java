@@ -13,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
+import javafx.scene.control.Button;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -37,6 +38,7 @@ public class FormularioOrdenController {
     @FXML private Label descuento;
     @FXML private Label recargo;
     @FXML private Label valorFinal;
+    @FXML private Button botonCancelar;
 
     private final NumberFormat formatoPesos = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL"));
 
@@ -142,5 +144,9 @@ public class FormularioOrdenController {
     private String mostrarPesos(BigDecimal monto) {
         formatoPesos.setMaximumFractionDigits(Math.max(0, monto.stripTrailingZeros().scale()));
         return "$" + formatoPesos.format(monto);
+    }
+    @FXML
+    private void cancelar() {
+        botonCancelar.getScene().getWindow().hide();
     }
 }
