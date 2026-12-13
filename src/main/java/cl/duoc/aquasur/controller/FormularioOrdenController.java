@@ -6,14 +6,12 @@ import cl.duoc.aquasur.model.LavadoEnSeco;
 import cl.duoc.aquasur.model.LavadoPorPeso;
 import cl.duoc.aquasur.model.Modalidad;
 import cl.duoc.aquasur.model.Orden;
-import javafx.beans.InvalidationListener;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
-import javafx.scene.control.Button;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -49,39 +47,20 @@ public class FormularioOrdenController {
         comboCategoria.getItems().setAll(CategoriaPrenda.values());
         comboModalidad.setValue(Modalidad.NORMAL);
 
-        // El selector muestra los datos del cliente y conserva el objeto Cliente.
-        comboCliente.setConverter(new StringConverter<Cliente>() {
-            @Override
-            public String toString(Cliente cliente) {
-                if (cliente == null) {
-                    return "";
-                }
-                return cliente.getNombres() + " " + cliente.getApellidos() + " (" + cliente.getRut() + ")";
-            }
+        campoPeso.textProperty().addListener((observable, anterior, actual) -> actualizarCobro());
+        campoCantidad.textProperty().addListener((observable, anterior, actual) -> actualizarCobro());
 
-            @Override
-            public Cliente fromString(String texto) {
-                return null;
-            }
-        });
-
-        comboServicio.valueProperty().addListener((observable, anterior, servicio) -> {
-            mostrarCampos(servicio);
-            actualizarCobro();
-        });
-
-        InvalidationListener recalcular = observable -> actualizarCobro();
-        comboCliente.valueProperty().addListener(recalcular);
-        comboModalidad.valueProperty().addListener(recalcular);
-        comboCategoria.valueProperty().addListener(recalcular);
-        campoPeso.textProperty().addListener(recalcular);
-        campoCantidad.textProperty().addListener(recalcular);
-
-        mostrarCampos(comboServicio.getValue());
+        cambiarTipoServicio();
     }
 
     public void cargarClientes(List<Cliente> clientes) {
         comboCliente.getItems().setAll(clientes);
+    }
+
+    @FXML
+    private void cambiarTipoServicio() {
+        mostrarCampos(comboServicio.getValue());
+        actualizarCobro();
     }
 
     private void mostrarCampos(String servicio) {
@@ -94,6 +73,7 @@ public class FormularioOrdenController {
         camposSeco.setManaged(enSeco);
     }
 
+    @FXML
     private void actualizarCobro() {
         Orden orden = crearVistaPrevia();
         if (orden == null) {

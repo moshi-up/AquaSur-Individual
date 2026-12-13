@@ -10,6 +10,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -37,15 +38,12 @@ public class OrdenesController {
 
     @FXML
     private void initialize() {
-        columnaCodigo.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper(fila.getValue().getCodigo()));
+        columnaCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         columnaCliente.setCellValueFactory(fila ->
                 new ReadOnlyStringWrapper(fila.getValue().getCliente().getNombres()
                         + " " + fila.getValue().getCliente().getApellidos()));
-        columnaFecha.setCellValueFactory(fila ->
-                new ReadOnlyObjectWrapper<>(fila.getValue().getFechaIngreso()));
-        columnaServicio.setCellValueFactory(fila ->
-                new ReadOnlyStringWrapper(fila.getValue().getTipoServicio()));
+        columnaFecha.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
+        columnaServicio.setCellValueFactory(new PropertyValueFactory<>("tipoServicio"));
         columnaModalidad.setCellValueFactory(fila ->
                 new ReadOnlyStringWrapper(fila.getValue().getModalidad() == Modalidad.EXPRES
                         ? "Exprés" : "Normal"));

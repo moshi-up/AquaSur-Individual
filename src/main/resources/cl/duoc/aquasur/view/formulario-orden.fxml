@@ -21,11 +21,11 @@
 
     <GridPane hgap="12.0" vgap="8.0">
         <Label text="Cliente" GridPane.rowIndex="0"/>
-        <ComboBox fx:id="comboCliente" prefWidth="265.0" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <ComboBox fx:id="comboCliente" onAction="#actualizarCobro" prefWidth="265.0" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
         <Label text="Tipo de servicio" GridPane.rowIndex="1"/>
-        <ComboBox fx:id="comboServicio" prefWidth="265.0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <ComboBox fx:id="comboServicio" onAction="#cambiarTipoServicio" prefWidth="265.0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
         <Label text="Modalidad" GridPane.rowIndex="2"/>
-        <ComboBox fx:id="comboModalidad" prefWidth="265.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <ComboBox fx:id="comboModalidad" onAction="#actualizarCobro" prefWidth="265.0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
     </GridPane>
 
     <VBox fx:id="camposPeso" spacing="6.0" visible="false" managed="false">
@@ -35,7 +35,7 @@
 
     <VBox fx:id="camposSeco" spacing="6.0" visible="false" managed="false">
         <Label text="Categoría de prenda"/>
-        <ComboBox fx:id="comboCategoria" prefWidth="265.0"/>
+        <ComboBox fx:id="comboCategoria" onAction="#actualizarCobro" prefWidth="265.0"/>
         <Label text="Cantidad"/>
         <TextField fx:id="campoCantidad" promptText="Ejemplo: 6"/>
     </VBox>
