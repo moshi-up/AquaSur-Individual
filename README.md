@@ -2,10 +2,10 @@
 
 Sistema de gestión de servicios para Lavandería AquaSur.
 
-## Integrantes
+## Integrante
 
 - Monserratt Cartes Rozas
-- Bastian Hinojosa Morales
+
 
 ## Asignatura
 
