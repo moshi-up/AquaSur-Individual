@@ -20,7 +20,7 @@
     <Label fx:id="tituloFormulario" text="Nueva orden"/>
 
     <GridPane hgap="12.0" vgap="8.0">
-        <TextField fx:id="campoCodigo" promptText="Ejemplo: OR-001" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <TextField fx:id="campoCodigo" onTextChange="#actualizarCobro" promptText="Ejemplo: OR-001" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
         <Label text="Código" labelFor="$campoCodigo" GridPane.rowIndex="0"/>
         <Label text="Cliente" GridPane.rowIndex="1"/>
         <ComboBox fx:id="comboCliente" onAction="#actualizarCobro" prefWidth="265.0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
@@ -32,14 +32,14 @@
 
     <VBox fx:id="camposPeso" spacing="6.0" visible="false" managed="false">
         <Label text="Peso (kg)"/>
-        <TextField fx:id="campoPeso" promptText="Ejemplo: 4,5"/>
+        <TextField fx:id="campoPeso" onTextChange="#actualizarCobro" promptText="Ejemplo: 4,5"/>
     </VBox>
 
     <VBox fx:id="camposSeco" spacing="6.0" visible="false" managed="false">
         <Label text="Categoría de prenda"/>
         <ComboBox fx:id="comboCategoria" onAction="#actualizarCobro" prefWidth="265.0"/>
         <Label text="Cantidad"/>
-        <TextField fx:id="campoCantidad" promptText="Ejemplo: 6"/>
+        <TextField fx:id="campoCantidad" onTextChange="#actualizarCobro" promptText="Ejemplo: 6"/>
     </VBox>
 
     <Separator/>

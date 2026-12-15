@@ -22,33 +22,35 @@ import java.util.List;
 public class OrdenDAO implements IOrdenDAO {
     @Override
     public void guardar(Orden orden) throws SQLException {
-        String sql = "INSERT INTO orden (codigo, rut_cliente, fecha_ingreso, tipo_servicio,"
-                + " modalidad, estado, peso_kg, categoria, cantidad) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO orden (peso_kg, categoria, cantidad, tipo_servicio, codigo,"
+                + " rut_cliente, fecha_ingreso, modalidad, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conexion = ConexionMySQL.abrir();
              PreparedStatement consulta = conexion.prepareStatement(sql)) {
-            consulta.setString(1, orden.getCodigo());
-            consulta.setString(2, orden.getCliente().getRut());
-            consulta.setDate(3, Date.valueOf(orden.getFechaIngreso()));
-            consulta.setString(5, orden.getModalidad().name());
-            consulta.setString(6, orden.getEstado().name());
-
-            if (orden instanceof LavadoPorPeso lavado) {
-                consulta.setString(4, "POR_PESO");
-                consulta.setBigDecimal(7, lavado.getPesoKg());
-                consulta.setNull(8, Types.VARCHAR);
-                consulta.setNull(9, Types.INTEGER);
-            } else if (orden instanceof LavadoEnSeco lavado) {
-                consulta.setString(4, "EN_SECO");
-                consulta.setNull(7, Types.DECIMAL);
-                consulta.setString(8, lavado.getCategoria().name());
-                consulta.setInt(9, lavado.getCantidad());
-            } else {
-                throw new IllegalArgumentException("Tipo de servicio desconocido.");
-            }
-
+            consulta.setString(4, asignarDatosServicio(consulta, orden));
+            consulta.setString(5, orden.getCodigo());
+            consulta.setString(6, orden.getCliente().getRut());
+            consulta.setDate(7, Date.valueOf(orden.getFechaIngreso()));
+            consulta.setString(8, orden.getModalidad().name());
+            consulta.setString(9, orden.getEstado().name());
             consulta.executeUpdate();
         }
+    }
+
+    private String asignarDatosServicio(PreparedStatement consulta, Orden orden) throws SQLException {
+        if (orden instanceof LavadoPorPeso lavado) {
+            consulta.setBigDecimal(1, lavado.getPesoKg());
+            consulta.setNull(2, Types.VARCHAR);
+            consulta.setNull(3, Types.INTEGER);
+            return "POR_PESO";
+        }
+        if (orden instanceof LavadoEnSeco lavado) {
+            consulta.setNull(1, Types.DECIMAL);
+            consulta.setString(2, lavado.getCategoria().name());
+            consulta.setInt(3, lavado.getCantidad());
+            return "EN_SECO";
+        }
+        throw new IllegalArgumentException("Tipo de servicio desconocido.");
     }
 
     @Override
@@ -85,5 +87,41 @@ public class OrdenDAO implements IOrdenDAO {
         }
 
         return ordenes;
+    }
+
+    @Override
+    public boolean actualizar(Orden orden) throws SQLException {
+        orden.verificarPendiente();
+        String sql = "UPDATE orden SET peso_kg = ?, categoria = ?, cantidad = ?, rut_cliente = ?, modalidad = ?"
+                + " WHERE tipo_servicio = ? AND codigo = ? AND estado = 'PENDIENTE'";
+        try (Connection conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            String servicio = asignarDatosServicio(consulta, orden);
+            consulta.setString(4, orden.getCliente().getRut());
+            consulta.setString(5, orden.getModalidad().name());
+            consulta.setString(6, servicio);
+            consulta.setString(7, orden.getCodigo());
+            return consulta.executeUpdate() > 0;
+        }
+    }
+
+    @Override
+    public boolean eliminar(Orden orden) throws SQLException {
+        return ejecutarSobrePendiente(orden, "DELETE FROM orden WHERE codigo = ? AND estado = 'PENDIENTE'");
+    }
+
+    @Override
+    public boolean entregar(Orden orden) throws SQLException {
+        return ejecutarSobrePendiente(orden,
+                "UPDATE orden SET estado = 'ENTREGADA' WHERE codigo = ? AND estado = 'PENDIENTE'");
+    }
+
+    private boolean ejecutarSobrePendiente(Orden orden, String sql) throws SQLException {
+        orden.verificarPendiente();
+        try (Connection conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setString(1, orden.getCodigo());
+            return consulta.executeUpdate() > 0;
+        }
     }
 }

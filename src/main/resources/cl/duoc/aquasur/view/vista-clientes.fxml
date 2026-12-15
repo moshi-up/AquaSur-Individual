@@ -18,7 +18,7 @@
     </padding>
 
     <Label text="Clientes" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
-    <TextField fx:id="campoBusqueda" promptText="Buscar por RUT, nombres o apellidos"/>
+    <TextField fx:id="campoBusqueda" onTextChange="#filtrarClientes" promptText="Buscar por RUT, nombres o apellidos"/>
     <TableView fx:id="tablaClientes" VBox.vgrow="ALWAYS">
         <placeholder>
             <Label text="No hay clientes para mostrar."/>
