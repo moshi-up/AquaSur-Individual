@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="12.0"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.aquasur.controller.ClientesController">
+    <padding>
+        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+    </padding>
+
+    <Label text="Clientes" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <TextField fx:id="campoBusqueda" promptText="Buscar por RUT, nombres o apellidos"/>
+    <TableView fx:id="tablaClientes" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label text="No hay clientes para mostrar."/>
+        </placeholder>
+        <columns>
+            <TableColumn fx:id="columnaRut" text="RUT" prefWidth="120.0"/>
+            <TableColumn fx:id="columnaNombres" text="Nombres" prefWidth="145.0"/>
+            <TableColumn fx:id="columnaApellidos" text="Apellidos" prefWidth="145.0"/>
+            <TableColumn fx:id="columnaTelefono" text="Teléfono" prefWidth="125.0"/>
+            <TableColumn fx:id="columnaCorreo" text="Correo" prefWidth="200.0"/>
+        </columns>
+    </TableView>
+
+    <Label fx:id="tituloFormulario" text="Nuevo cliente" style="-fx-font-weight: bold;"/>
+    <GridPane hgap="12.0" vgap="8.0">
+        <TextField fx:id="campoRut" promptText="12345678-K" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="RUT" labelFor="$campoRut" GridPane.rowIndex="0"/>
+        <TextField fx:id="campoNombres" GridPane.hgrow="ALWAYS" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label text="Nombres" labelFor="$campoNombres" GridPane.rowIndex="1"/>
+        <TextField fx:id="campoApellidos" GridPane.hgrow="ALWAYS" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+        <Label text="Apellidos" labelFor="$campoApellidos" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+        <TextField fx:id="campoTelefono" GridPane.hgrow="ALWAYS" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <Label text="Teléfono" labelFor="$campoTelefono" GridPane.rowIndex="2"/>
+        <TextField fx:id="campoCorreo" GridPane.hgrow="ALWAYS" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+        <Label text="Correo" labelFor="$campoCorreo" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+    </GridPane>
+
+    <HBox spacing="8.0">
+        <Button text="Guardar" onAction="#guardarCliente"/>
+        <Button text="Nuevo cliente" onAction="#nuevoCliente"/>
+        <Button fx:id="botonEliminar" text="Eliminar" onAction="#eliminarCliente" disable="true"/>
+    </HBox>
+    <Label fx:id="mensaje" wrapText="true"/>
+</VBox>

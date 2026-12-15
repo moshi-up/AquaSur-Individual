@@ -9,4 +9,8 @@ public interface IClienteDAO {
     void guardar(Cliente cliente) throws SQLException;
 
     List<Cliente> listarTodos() throws SQLException;
+
+    boolean actualizar(Cliente cliente) throws SQLException;
+
+    boolean eliminar(String rut) throws SQLException;
 }

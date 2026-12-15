@@ -48,4 +48,30 @@ public class ClienteDAO implements IClienteDAO {
 
         return clientes;
     }
+
+    @Override
+    public boolean actualizar(Cliente cliente) throws SQLException {
+        String sql = "UPDATE cliente SET nombres = ?, apellidos = ?, telefono = ?, correo = ? WHERE rut = ?";
+
+        try (Connection conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setString(1, cliente.getNombres());
+            consulta.setString(2, cliente.getApellidos());
+            consulta.setString(3, cliente.getTelefono());
+            consulta.setString(4, cliente.getCorreo());
+            consulta.setString(5, cliente.getRut());
+            return consulta.executeUpdate() > 0;
+        }
+    }
+
+    @Override
+    public boolean eliminar(String rut) throws SQLException {
+        String sql = "DELETE FROM cliente WHERE rut = ?";
+
+        try (Connection conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setString(1, rut);
+            return consulta.executeUpdate() > 0;
+        }
+    }
 }

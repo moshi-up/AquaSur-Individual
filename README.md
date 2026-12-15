@@ -33,8 +33,11 @@ El proyecto utilizará el patrón MVC y DAO para separar las responsabilidades d
 
 ## Ejecución
 
-Abrir el proyecto en IntelliJ IDEA, seleccionar Java 21, sincronizar Maven y ejecutar la clase Launcher.
+1. Ejecutar `sql/01_crear_base.sql` en MySQL 8.
+2. Abrir el proyecto en IntelliJ IDEA, seleccionar Java 21 y sincronizar Maven.
+3. En la configuración de ejecución de `Launcher`, definir `AQUASUR_DB_USUARIO` y `AQUASUR_DB_CLAVE` con las credenciales de MySQL. La URL local predeterminada es `jdbc:mysql://localhost:3306/aquasur` y puede configurarse con `AQUASUR_DB_URL`.
+4. Ejecutar `Launcher` y pulsar **Clientes** para abrir la gestión de clientes.
 
 ## Estado del proyecto
 
-Actualmente se encuentra en la etapa de configuración inicial y desarrollo.
+El módulo de clientes permite registrar, consultar, editar, eliminar y buscar clientes. La vista de órdenes y su formulario están disponibles. El guardado de órdenes sigue en desarrollo.
