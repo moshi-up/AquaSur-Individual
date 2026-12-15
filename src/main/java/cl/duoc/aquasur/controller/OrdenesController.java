@@ -61,25 +61,34 @@ public class OrdenesController {
 
     @FXML
     private void abrirFormulario() {
+        abrirVentana("formulario-orden.fxml", "Nueva orden", 480, 480);
+    }
+
+    @FXML
+    private void abrirClientes() {
+        abrirVentana("vista-clientes.fxml", "Clientes", 820, 560);
+    }
+
+    private void abrirVentana(String archivo, String titulo, double ancho, double alto) {
         FXMLLoader cargador = new FXMLLoader(OrdenesController.class.getResource(
-                "/cl/duoc/aquasur/view/formulario-orden.fxml"));
+                "/cl/duoc/aquasur/view/" + archivo));
 
         try {
             if (cargador.getLocation() == null) {
-                throw new IOException("No se encontró el archivo del formulario.");
+                throw new IOException("No se encontró " + archivo + ".");
             }
 
             Parent contenido = cargador.load();
             Stage ventana = new Stage();
             ventana.initOwner(tablaOrdenes.getScene().getWindow());
             ventana.initModality(Modality.WINDOW_MODAL);
-            ventana.setTitle("Nueva orden");
-            ventana.setScene(new Scene(contenido, 480, 480));
+            ventana.setTitle(titulo);
+            ventana.setScene(new Scene(contenido, ancho, alto));
             ventana.showAndWait();
         } catch (IOException error) {
             Alert alerta = new Alert(Alert.AlertType.ERROR);
             alerta.initOwner(tablaOrdenes.getScene().getWindow());
-            alerta.setHeaderText("No se pudo abrir el formulario.");
+            alerta.setHeaderText("No se pudo abrir " + titulo + ".");
             alerta.setContentText(error.getMessage());
             alerta.showAndWait();
         }
