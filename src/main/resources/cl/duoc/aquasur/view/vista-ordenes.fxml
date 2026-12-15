@@ -34,4 +34,5 @@
             <TableColumn fx:id="columnaValorFinal" text="Valor final ($)" prefWidth="100.0"/>
         </columns>
     </TableView>
+    <Label fx:id="mensaje" wrapText="true"/>
 </VBox>
