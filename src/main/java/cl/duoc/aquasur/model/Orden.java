@@ -48,6 +48,10 @@ public abstract class Orden implements ICalculable {
         return cliente;
     }
 
+    public String getNombreCliente() {
+        return cliente.getNombres() + " " + cliente.getApellidos();
+    }
+
     public Modalidad getModalidad() {
         return modalidad;
     }
@@ -95,6 +99,10 @@ public abstract class Orden implements ICalculable {
     public final BigDecimal calcularValorFinal() {
         BigDecimal subtotal = calcularSubtotal();
         return subtotal.add(calcularRecargo(subtotal)).setScale(0, RoundingMode.HALF_UP);
+    }
+
+    public BigDecimal getValorFinal() {
+        return calcularValorFinal();
     }
 
     private BigDecimal calcularSubtotal() {

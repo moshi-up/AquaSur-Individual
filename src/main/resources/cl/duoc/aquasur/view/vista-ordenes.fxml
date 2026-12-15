@@ -2,9 +2,11 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -19,6 +21,16 @@
     <HBox spacing="8.0">
         <Button text="Nueva orden" onAction="#abrirFormulario"/>
         <Button text="Clientes" onAction="#abrirClientes"/>
+        <Button fx:id="botonDetalle" text="Detalle" onAction="#mostrarDetalle" disable="true"/>
+        <Button fx:id="botonEditar" text="Editar" onAction="#editarOrden" disable="true"/>
+        <Button fx:id="botonEliminar" text="Eliminar" onAction="#eliminarOrden" disable="true"/>
+        <Button fx:id="botonEntregar" text="Marcar entregada" onAction="#entregarOrden" disable="true"/>
+    </HBox>
+    <HBox spacing="8.0" alignment="CENTER_LEFT">
+        <TextField fx:id="campoBusqueda" onTextChange="#filtrarOrdenes"
+                   promptText="Buscar por código o cliente" HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="filtroEstado" onAction="#filtrarOrdenes" prefWidth="125.0"/>
+        <Label text="Estado" labelFor="$filtroEstado"/>
     </HBox>
     <TableView fx:id="tablaOrdenes" VBox.vgrow="ALWAYS">
         <placeholder>
@@ -34,5 +46,9 @@
             <TableColumn fx:id="columnaValorFinal" text="Valor final ($)" prefWidth="100.0"/>
         </columns>
     </TableView>
+    <HBox spacing="24.0">
+        <Label fx:id="cantidadVisible" text="Órdenes visibles: 0"/>
+        <Label fx:id="totalVisible" text="Total visible: $0"/>
+    </HBox>
     <Label fx:id="mensaje" wrapText="true"/>
 </VBox>

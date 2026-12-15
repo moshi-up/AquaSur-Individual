@@ -3,6 +3,8 @@ package cl.duoc.aquasur.controller;
 import cl.duoc.aquasur.dao.ClienteDAO;
 import cl.duoc.aquasur.dao.IClienteDAO;
 import cl.duoc.aquasur.model.Cliente;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -21,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class ClientesController {
+public class ClientesController implements ChangeListener<Cliente> {
     @FXML private TableView<Cliente> tablaClientes;
     @FXML private TableColumn<Cliente, String> columnaRut;
     @FXML private TableColumn<Cliente, String> columnaNombres;
@@ -52,9 +54,7 @@ public class ClientesController {
         columnaCorreo.setCellValueFactory(new PropertyValueFactory<>("correo"));
         tablaClientes.setItems(clientesVisibles);
 
-        tablaClientes.getSelectionModel().selectedItemProperty().addListener(
-                (observable, anterior, cliente) -> mostrarCliente(cliente));
-        campoBusqueda.textProperty().addListener((observable, anterior, texto) -> filtrarClientes());
+        tablaClientes.getSelectionModel().selectedItemProperty().addListener(this);
 
         try {
             clientes.addAll(clienteDAO.listarTodos());
@@ -64,6 +64,12 @@ public class ClientesController {
         }
     }
 
+    @Override
+    public void changed(ObservableValue<? extends Cliente> seleccion, Cliente anterior, Cliente actual) {
+        mostrarCliente(actual);
+    }
+
+    @FXML
     private void filtrarClientes() {
         String texto = campoBusqueda.getText().trim().toLowerCase(Locale.ROOT);
         List<Cliente> coincidencias = new ArrayList<>();

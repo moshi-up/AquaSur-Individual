@@ -9,4 +9,10 @@ public interface IOrdenDAO {
     void guardar(Orden orden) throws SQLException;
 
     List<Orden> listarTodos() throws SQLException;
+
+    boolean actualizar(Orden orden) throws SQLException;
+
+    boolean eliminar(Orden orden) throws SQLException;
+
+    boolean entregar(Orden orden) throws SQLException;
 }

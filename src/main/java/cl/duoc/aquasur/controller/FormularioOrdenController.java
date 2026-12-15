@@ -36,6 +36,7 @@ public class FormularioOrdenController {
     @FXML private TextField campoCantidad;
     @FXML private VBox camposPeso;
     @FXML private VBox camposSeco;
+    @FXML private Label tituloFormulario;
     @FXML private Label valorBase;
     @FXML private Label descuento;
     @FXML private Label recargo;
@@ -45,6 +46,7 @@ public class FormularioOrdenController {
 
     private final NumberFormat formatoPesos = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL"));
     private final IOrdenDAO ordenDAO = new OrdenDAO();
+    private Orden ordenEnEdicion;
     private Orden ordenGuardada;
 
     @FXML
@@ -54,16 +56,38 @@ public class FormularioOrdenController {
         comboCategoria.getItems().setAll(CategoriaPrenda.values());
         comboModalidad.setValue(Modalidad.NORMAL);
 
-        campoCodigo.textProperty().addListener((observable, anterior, actual) -> actualizarCobro());
-        campoPeso.textProperty().addListener((observable, anterior, actual) -> actualizarCobro());
-        campoCantidad.textProperty().addListener((observable, anterior, actual) -> actualizarCobro());
-
         cambiarTipoServicio();
     }
 
     public void cargarClientes(List<Cliente> clientes) {
         comboCliente.getItems().setAll(clientes);
         actualizarCobro();
+    }
+
+    void cargarEdicion(Orden orden) {
+        orden.verificarPendiente();
+        ordenEnEdicion = orden;
+        tituloFormulario.setText("Editar orden");
+        campoCodigo.setText(orden.getCodigo());
+        campoCodigo.setEditable(false);
+        comboServicio.setValue(orden.getTipoServicio());
+        comboServicio.setDisable(true);
+        comboModalidad.setValue(orden.getModalidad());
+
+        for (Cliente cliente : comboCliente.getItems()) {
+            if (cliente.getRut().equals(orden.getCliente().getRut())) {
+                comboCliente.setValue(cliente);
+                break;
+            }
+        }
+
+        if (orden instanceof LavadoPorPeso lavado) {
+            campoPeso.setText(lavado.getPesoKg().stripTrailingZeros().toPlainString().replace('.', ','));
+        } else if (orden instanceof LavadoEnSeco lavado) {
+            comboCategoria.setValue(lavado.getCategoria());
+            campoCantidad.setText(Integer.toString(lavado.getCantidad()));
+        }
+        cambiarTipoServicio();
     }
 
     Orden getOrdenGuardada() {
@@ -112,7 +136,7 @@ public class FormularioOrdenController {
 
     private Orden crearOrden(String codigo) {
         Cliente cliente = comboCliente.getValue();
-        String servicio = comboServicio.getValue();
+        String servicio = ordenEnEdicion == null ? comboServicio.getValue() : ordenEnEdicion.getTipoServicio();
         Modalidad modalidad = comboModalidad.getValue();
 
         if (comboCliente.getItems().isEmpty()) {
@@ -127,7 +151,12 @@ public class FormularioOrdenController {
             if (!peso.matches("[0-9]+([.,][0-9]+)?")) {
                 throw new IllegalArgumentException("Ingresa un peso válido, por ejemplo 4,5 kg.");
             }
-            return new LavadoPorPeso(codigo, cliente, modalidad, new BigDecimal(peso.replace(',', '.')));
+            BigDecimal kilos = new BigDecimal(peso.replace(',', '.'));
+            if (ordenEnEdicion != null) {
+                return new LavadoPorPeso(codigo, cliente, ordenEnEdicion.getFechaIngreso(),
+                        modalidad, ordenEnEdicion.getEstado(), kilos);
+            }
+            return new LavadoPorPeso(codigo, cliente, modalidad, kilos);
         }
 
         CategoriaPrenda categoria = comboCategoria.getValue();
@@ -136,7 +165,12 @@ public class FormularioOrdenController {
             throw new IllegalArgumentException("Selecciona una categoría e ingresa una cantidad entera positiva.");
         }
         try {
-            return new LavadoEnSeco(codigo, cliente, modalidad, categoria, Integer.parseInt(cantidad));
+            int prendas = Integer.parseInt(cantidad);
+            if (ordenEnEdicion != null) {
+                return new LavadoEnSeco(codigo, cliente, ordenEnEdicion.getFechaIngreso(),
+                        modalidad, ordenEnEdicion.getEstado(), categoria, prendas);
+            }
+            return new LavadoEnSeco(codigo, cliente, modalidad, categoria, prendas);
         } catch (NumberFormatException error) {
             throw new IllegalArgumentException("Ingresa una cantidad que quepa en un número entero.");
         }
@@ -148,7 +182,7 @@ public class FormularioOrdenController {
     }
     @FXML
     private void guardar() {
-        String codigo = campoCodigo.getText().trim();
+        String codigo = ordenEnEdicion == null ? campoCodigo.getText().trim() : ordenEnEdicion.getCodigo();
         if (codigo.isEmpty() || codigo.length() > 40) {
             mensaje.setText("Ingresa un código de hasta 40 caracteres.");
             return;
@@ -156,10 +190,15 @@ public class FormularioOrdenController {
 
         try {
             Orden orden = crearOrden(codigo);
-            ordenDAO.guardar(orden);
+            if (ordenEnEdicion == null) {
+                ordenDAO.guardar(orden);
+            } else if (!ordenDAO.actualizar(orden)) {
+                mensaje.setText("La orden ya no está disponible para editar.");
+                return;
+            }
             ordenGuardada = orden;
             cerrarFormulario();
-        } catch (IllegalArgumentException error) {
+        } catch (IllegalArgumentException | IllegalStateException error) {
             mensaje.setText(error.getMessage());
         } catch (SQLException error) {
             if (error.getErrorCode() == 1062) {
