@@ -1,14 +1,11 @@
 package cl.duoc.aquasur.controller;
 
-import cl.duoc.aquasur.dao.ClienteDAO;
-import cl.duoc.aquasur.dao.IClienteDAO;
-import cl.duoc.aquasur.dao.IOrdenDAO;
-import cl.duoc.aquasur.dao.OrdenDAO;
 import cl.duoc.aquasur.model.Estado;
 import cl.duoc.aquasur.model.LavadoEnSeco;
 import cl.duoc.aquasur.model.LavadoPorPeso;
 import cl.duoc.aquasur.model.Modalidad;
 import cl.duoc.aquasur.model.Orden;
+import cl.duoc.aquasur.repository.AquaSurRepository;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -61,8 +58,7 @@ public class OrdenesController implements ChangeListener<Orden> {
 
     private final List<Orden> ordenes = new ArrayList<>();
     private final ObservableList<Orden> ordenesVisibles = FXCollections.observableArrayList();
-    private final IOrdenDAO ordenDAO = new OrdenDAO();
-    private final IClienteDAO clienteDAO = new ClienteDAO();
+    private AquaSurRepository repository;
 
     @FXML
     private void initialize() {
@@ -78,6 +74,10 @@ public class OrdenesController implements ChangeListener<Orden> {
         filtroEstado.getItems().setAll(TODOS, Estado.PENDIENTE.toString(), Estado.ENTREGADA.toString());
         filtroEstado.setValue(TODOS);
         actualizarAcciones();
+    }
+
+    public void configurarRepositorio(AquaSurRepository repository) {
+        this.repository = repository;
         recargarOrdenes();
     }
 
@@ -123,7 +123,7 @@ public class OrdenesController implements ChangeListener<Orden> {
 
     private void recargarOrdenes() {
         try {
-            cargarOrdenes(ordenDAO.listarTodos());
+            cargarOrdenes(repository.listarOrdenes());
             mensaje.setText("");
         } catch (SQLException error) {
             mensaje.setText("No se pudieron cargar las órdenes. " + error.getMessage());
@@ -149,7 +149,7 @@ public class OrdenesController implements ChangeListener<Orden> {
             FXMLLoader cargador = cargarVista("formulario-orden.fxml");
             Parent contenido = cargador.load();
             FormularioOrdenController formulario = cargador.getController();
-            formulario.cargarClientes(clienteDAO.listarTodos());
+            formulario.configurarRepositorio(repository);
             if (seleccionada != null) {
                 formulario.cargarEdicion(seleccionada);
             }
@@ -232,7 +232,7 @@ public class OrdenesController implements ChangeListener<Orden> {
         }
 
         try {
-            if (ordenDAO.eliminar(seleccionada)) {
+            if (repository.eliminarOrden(seleccionada)) {
                 ordenes.remove(seleccionada);
                 filtrarOrdenes();
                 mensaje.setText("Orden eliminada.");
@@ -256,7 +256,7 @@ public class OrdenesController implements ChangeListener<Orden> {
         }
 
         try {
-            if (ordenDAO.entregar(seleccionada)) {
+            if (repository.entregarOrden(seleccionada)) {
                 seleccionada.marcarEntregada();
                 filtrarOrdenes();
                 tablaOrdenes.refresh();
@@ -283,7 +283,10 @@ public class OrdenesController implements ChangeListener<Orden> {
     @FXML
     private void abrirClientes() {
         try {
-            Parent contenido = cargarVista("vista-clientes.fxml").load();
+            FXMLLoader cargador = cargarVista("vista-clientes.fxml");
+            Parent contenido = cargador.load();
+            ClientesController controlador = cargador.getController();
+            controlador.configurarRepositorio(repository);
             mostrarVentana(contenido, "Clientes", 820, 560);
             recargarOrdenes();
         } catch (IOException error) {

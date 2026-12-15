@@ -29,7 +29,7 @@ Aplicación de escritorio destinada a gestionar clientes y órdenes de servicio 
 
 ## Arquitectura
 
-El proyecto utilizará el patrón MVC y DAO para separar las responsabilidades de sus componentes.
+Las vistas FXML muestran los datos y los controladores reciben las acciones. El modelo aplica las reglas del negocio. Los controladores consultan `AquaSurRepository`, que llama a las interfaces DAO para guardar y recuperar datos de MySQL.
 
 ## Ejecución
 
@@ -37,6 +37,12 @@ El proyecto utilizará el patrón MVC y DAO para separar las responsabilidades d
 2. Abrir el proyecto en IntelliJ IDEA, seleccionar Java 21 y sincronizar Maven.
 3. En la configuración de ejecución de `Launcher`, definir `AQUASUR_DB_USUARIO` y `AQUASUR_DB_CLAVE` con las credenciales de MySQL. La URL local predeterminada es `jdbc:mysql://localhost:3306/aquasur` y puede configurarse con `AQUASUR_DB_URL`.
 4. Ejecutar `Launcher` y pulsar **Clientes** para abrir la gestión de clientes.
+
+### Apache NetBeans
+
+1. En **Archivo → Abrir proyecto**, seleccionar la carpeta que contiene `pom.xml`.
+2. Usar JDK 21. Definir las mismas variables de MySQL en el entorno desde el que se ejecutará la aplicación.
+3. Ejecutar el objetivo Maven `javafx:run` en el proyecto.
 
 ## Estado del proyecto
 
