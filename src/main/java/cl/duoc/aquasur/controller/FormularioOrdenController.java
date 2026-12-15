@@ -1,13 +1,12 @@
 package cl.duoc.aquasur.controller;
 
-import cl.duoc.aquasur.dao.IOrdenDAO;
-import cl.duoc.aquasur.dao.OrdenDAO;
 import cl.duoc.aquasur.model.CategoriaPrenda;
 import cl.duoc.aquasur.model.Cliente;
 import cl.duoc.aquasur.model.LavadoEnSeco;
 import cl.duoc.aquasur.model.LavadoPorPeso;
 import cl.duoc.aquasur.model.Modalidad;
 import cl.duoc.aquasur.model.Orden;
+import cl.duoc.aquasur.repository.AquaSurRepository;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -18,7 +17,6 @@ import javafx.scene.layout.VBox;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.NumberFormat;
-import java.util.List;
 import java.util.Locale;
 
 public class FormularioOrdenController {
@@ -45,7 +43,7 @@ public class FormularioOrdenController {
     @FXML private Button botonGuardar;
 
     private final NumberFormat formatoPesos = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL"));
-    private final IOrdenDAO ordenDAO = new OrdenDAO();
+    private AquaSurRepository repository;
     private Orden ordenEnEdicion;
     private Orden ordenGuardada;
 
@@ -59,8 +57,9 @@ public class FormularioOrdenController {
         cambiarTipoServicio();
     }
 
-    public void cargarClientes(List<Cliente> clientes) {
-        comboCliente.getItems().setAll(clientes);
+    void configurarRepositorio(AquaSurRepository repository) throws SQLException {
+        this.repository = repository;
+        comboCliente.getItems().setAll(repository.listarClientes());
         actualizarCobro();
     }
 
@@ -191,8 +190,8 @@ public class FormularioOrdenController {
         try {
             Orden orden = crearOrden(codigo);
             if (ordenEnEdicion == null) {
-                ordenDAO.guardar(orden);
-            } else if (!ordenDAO.actualizar(orden)) {
+                repository.guardarOrden(orden);
+            } else if (!repository.actualizarOrden(orden)) {
                 mensaje.setText("La orden ya no está disponible para editar.");
                 return;
             }

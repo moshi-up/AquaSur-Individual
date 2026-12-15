@@ -1,8 +1,7 @@
 package cl.duoc.aquasur.controller;
 
-import cl.duoc.aquasur.dao.ClienteDAO;
-import cl.duoc.aquasur.dao.IClienteDAO;
 import cl.duoc.aquasur.model.Cliente;
+import cl.duoc.aquasur.repository.AquaSurRepository;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -41,9 +40,9 @@ public class ClientesController implements ChangeListener<Cliente> {
     @FXML private Label mensaje;
     @FXML private Button botonEliminar;
 
-    private final IClienteDAO clienteDAO = new ClienteDAO();
     private final List<Cliente> clientes = new ArrayList<>();
     private final ObservableList<Cliente> clientesVisibles = FXCollections.observableArrayList();
+    private AquaSurRepository repository;
 
     @FXML
     private void initialize() {
@@ -55,9 +54,12 @@ public class ClientesController implements ChangeListener<Cliente> {
         tablaClientes.setItems(clientesVisibles);
 
         tablaClientes.getSelectionModel().selectedItemProperty().addListener(this);
+    }
 
+    void configurarRepositorio(AquaSurRepository repository) {
+        this.repository = repository;
         try {
-            clientes.addAll(clienteDAO.listarTodos());
+            clientes.addAll(repository.listarClientes());
             filtrarClientes();
         } catch (SQLException error) {
             mensaje.setText("No se pudieron cargar los clientes. " + error.getMessage());
@@ -126,10 +128,10 @@ public class ClientesController implements ChangeListener<Cliente> {
             String rut = seleccionado == null ? campoRut.getText() : seleccionado.getRut();
             Cliente cliente = leerFormulario(rut);
             if (seleccionado == null) {
-                clienteDAO.guardar(cliente);
+                repository.guardarCliente(cliente);
                 clientes.add(cliente);
                 mensaje.setText("Cliente registrado.");
-            } else if (clienteDAO.actualizar(cliente)) {
+            } else if (repository.actualizarCliente(cliente)) {
                 clientes.set(clientes.indexOf(seleccionado), cliente);
                 mensaje.setText("Cliente actualizado.");
             } else {
@@ -183,7 +185,7 @@ public class ClientesController implements ChangeListener<Cliente> {
         }
 
         try {
-            boolean eliminado = clienteDAO.eliminar(cliente.getRut());
+            boolean eliminado = repository.eliminarCliente(cliente.getRut());
             clientes.remove(cliente);
             limpiarFormulario();
             filtrarClientes();
