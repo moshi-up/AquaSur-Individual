@@ -40,4 +40,4 @@ El proyecto utilizará el patrón MVC y DAO para separar las responsabilidades d
 
 ## Estado del proyecto
 
-El módulo de clientes permite registrar, consultar, editar, eliminar y buscar clientes. La vista de órdenes y su formulario están disponibles. El guardado de órdenes sigue en desarrollo.
+El módulo de clientes permite registrar, consultar, editar, eliminar y buscar clientes. El módulo de órdenes permite registrar ambos servicios con un código único y un cliente existente, previsualizar el cobro y consultar la tabla de órdenes guardadas.

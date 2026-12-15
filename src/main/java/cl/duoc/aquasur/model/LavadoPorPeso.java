@@ -33,6 +33,9 @@ public final class LavadoPorPeso extends Orden {
         if (pesoKg == null || pesoKg.compareTo(BigDecimal.ONE) < 0) {
             throw new IllegalArgumentException("El peso debe ser de al menos 1 kg.");
         }
+        if (pesoKg.stripTrailingZeros().scale() > 3 || pesoKg.compareTo(BigDecimal.valueOf(1_000_000_000L)) >= 0) {
+            throw new IllegalArgumentException("Ingresa un peso con hasta 9 dígitos enteros y 3 decimales.");
+        }
         this.pesoKg = pesoKg;
     }
 
