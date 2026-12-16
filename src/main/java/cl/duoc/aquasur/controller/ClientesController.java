@@ -38,6 +38,8 @@ public class ClientesController implements ChangeListener<Cliente> {
     @FXML private TextField campoCorreo;
     @FXML private Label tituloFormulario;
     @FXML private Label mensaje;
+    @FXML private Button botonGuardar;
+    @FXML private Button botonNuevoCliente;
     @FXML private Button botonEliminar;
 
     private final List<Cliente> clientes = new ArrayList<>();

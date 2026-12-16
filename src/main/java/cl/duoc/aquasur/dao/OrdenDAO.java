@@ -9,7 +9,6 @@ import cl.duoc.aquasur.model.LavadoPorPeso;
 import cl.duoc.aquasur.model.Modalidad;
 import cl.duoc.aquasur.model.Orden;
 
-import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -25,15 +24,18 @@ public class OrdenDAO implements IOrdenDAO {
         String sql = "INSERT INTO orden (peso_kg, categoria, cantidad, tipo_servicio, codigo,"
                 + " rut_cliente, fecha_ingreso, modalidad, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection conexion = ConexionMySQL.abrir();
-             PreparedStatement consulta = conexion.prepareStatement(sql)) {
+        try (ConexionMySQL conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepararConsulta(sql)) {
             consulta.setString(4, asignarDatosServicio(consulta, orden));
             consulta.setString(5, orden.getCodigo());
             consulta.setString(6, orden.getCliente().getRut());
             consulta.setDate(7, Date.valueOf(orden.getFechaIngreso()));
             consulta.setString(8, orden.getModalidad().name());
             consulta.setString(9, orden.getEstado().name());
-            consulta.executeUpdate();
+            int filasInsertadas = consulta.executeUpdate();
+            if (filasInsertadas != 1) {
+                throw new SQLException("El registro de la orden no insertó exactamente una fila.");
+            }
         }
     }
 
@@ -60,8 +62,8 @@ public class OrdenDAO implements IOrdenDAO {
                 + " o.peso_kg, o.categoria, o.cantidad, c.rut, c.nombres, c.apellidos, c.telefono, c.correo"
                 + " FROM orden o JOIN cliente c ON o.rut_cliente = c.rut";
 
-        try (Connection conexion = ConexionMySQL.abrir();
-             PreparedStatement consulta = conexion.prepareStatement(sql);
+        try (ConexionMySQL conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepararConsulta(sql);
              ResultSet resultado = consulta.executeQuery()) {
             while (resultado.next()) {
                 Cliente cliente = new Cliente(resultado.getString("rut"), resultado.getString("nombres"),
@@ -94,8 +96,8 @@ public class OrdenDAO implements IOrdenDAO {
         orden.verificarPendiente();
         String sql = "UPDATE orden SET peso_kg = ?, categoria = ?, cantidad = ?, rut_cliente = ?, modalidad = ?"
                 + " WHERE tipo_servicio = ? AND codigo = ? AND estado = 'PENDIENTE'";
-        try (Connection conexion = ConexionMySQL.abrir();
-             PreparedStatement consulta = conexion.prepareStatement(sql)) {
+        try (ConexionMySQL conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepararConsulta(sql)) {
             String servicio = asignarDatosServicio(consulta, orden);
             consulta.setString(4, orden.getCliente().getRut());
             consulta.setString(5, orden.getModalidad().name());
@@ -118,8 +120,8 @@ public class OrdenDAO implements IOrdenDAO {
 
     private boolean ejecutarSobrePendiente(Orden orden, String sql) throws SQLException {
         orden.verificarPendiente();
-        try (Connection conexion = ConexionMySQL.abrir();
-             PreparedStatement consulta = conexion.prepareStatement(sql)) {
+        try (ConexionMySQL conexion = ConexionMySQL.abrir();
+             PreparedStatement consulta = conexion.prepararConsulta(sql)) {
             consulta.setString(1, orden.getCodigo());
             return consulta.executeUpdate() > 0;
         }

@@ -47,8 +47,8 @@
     </GridPane>
 
     <HBox spacing="8.0">
-        <Button text="Guardar" onAction="#guardarCliente"/>
-        <Button text="Nuevo cliente" onAction="#nuevoCliente"/>
+        <Button fx:id="botonGuardar" text="Guardar" onAction="#guardarCliente"/>
+        <Button fx:id="botonNuevoCliente" text="Nuevo cliente" onAction="#nuevoCliente"/>
         <Button fx:id="botonEliminar" text="Eliminar" onAction="#eliminarCliente" disable="true"/>
     </HBox>
     <Label fx:id="mensaje" wrapText="true"/>
