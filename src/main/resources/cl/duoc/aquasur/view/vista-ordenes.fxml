@@ -19,8 +19,8 @@
 
     <Label text="Órdenes" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
     <HBox spacing="8.0">
-        <Button text="Nueva orden" onAction="#abrirFormulario"/>
-        <Button text="Clientes" onAction="#abrirClientes"/>
+        <Button fx:id="botonNuevaOrden" text="Nueva orden" onAction="#abrirFormulario"/>
+        <Button fx:id="botonClientes" text="Clientes" onAction="#abrirClientes"/>
         <Button fx:id="botonDetalle" text="Detalle" onAction="#mostrarDetalle" disable="true"/>
         <Button fx:id="botonEditar" text="Editar" onAction="#editarOrden" disable="true"/>
         <Button fx:id="botonEliminar" text="Eliminar" onAction="#eliminarOrden" disable="true"/>

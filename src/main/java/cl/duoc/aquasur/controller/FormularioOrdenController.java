@@ -41,6 +41,7 @@ public class FormularioOrdenController {
     @FXML private Label valorFinal;
     @FXML private Label mensaje;
     @FXML private Button botonGuardar;
+    @FXML private Button botonCancelar;
 
     private final NumberFormat formatoPesos = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CL"));
     private AquaSurRepository repository;
@@ -210,6 +211,6 @@ public class FormularioOrdenController {
 
     @FXML
     private void cerrarFormulario() {
-        botonGuardar.getScene().getWindow().hide();
+        botonCancelar.getScene().getWindow().hide();
     }
 }

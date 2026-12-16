@@ -51,6 +51,8 @@ public class OrdenesController implements ChangeListener<Orden> {
     @FXML private Label cantidadVisible;
     @FXML private Label totalVisible;
     @FXML private Label mensaje;
+    @FXML private Button botonNuevaOrden;
+    @FXML private Button botonClientes;
     @FXML private Button botonDetalle;
     @FXML private Button botonEditar;
     @FXML private Button botonEliminar;
